@@ -190,7 +190,17 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<AppDbContext>();
-    context.Database.Migrate();
+    try
+    {
+        context.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        var loggerFactory = services.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger("Program");
+        logger.LogWarning(ex, "Database migrations were skipped due to an error. Continuing without applying migrations.");
+        //Haz hecho modificaciones desde la linea 84 a la 94
+    }
 }
 
 // Configure the HTTP request pipeline.
